@@ -11,7 +11,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 APP_NAME="Macuake"
 APP_BUNDLE="$PROJECT_ROOT/build/${APP_NAME}.app"
-ENTITLEMENTS="$PROJECT_ROOT/MaQuake/Resources/MaQuake.entitlements"
+ENTITLEMENTS="$PROJECT_ROOT/Macuake/Resources/Macuake.entitlements"
 SIGNING_IDENTITY="Developer ID Application: Denti.AI Technology Inc (45N4N4R4C3)"
 INSTALL_NAME="Macuake_dev"
 INSTALL_BUNDLE="/Applications/${INSTALL_NAME}.app"
@@ -78,8 +78,19 @@ BINARY="$APP_BUNDLE/Contents/MacOS/$APP_NAME"
 
 cp "$RESOURCE_BUILD_DIR/$APP_NAME" "$BINARY"
 
-cp "$PROJECT_ROOT/MaQuake/Resources/Info.plist" "$APP_BUNDLE/Contents/Info.plist"
-cp "$PROJECT_ROOT/MaQuake/Resources/maquake.icns" "$APP_BUNDLE/Contents/Resources/"
+echo "==> Copying Info.plist..."
+cp "$PROJECT_ROOT/Macuake/Resources/Info.plist" "$APP_BUNDLE/Contents/Info.plist"
+
+echo "==> Copying icon..."
+RESOURCES_DIR="$APP_BUNDLE/Contents/Resources"
+mkdir -p "$RESOURCES_DIR"
+cp "$PROJECT_ROOT/Macuake/Resources/macuake.icns" "$RESOURCES_DIR/"
+
+echo "==> Copying markdown preview assets..."
+# Bundled marked.js + highlight.js + mermaid.js + GitHub CSS for the file-preview pane.
+# Copied directly (not via SwiftPM .process, which silently drops out-of-target resources).
+rm -rf "$RESOURCES_DIR/markdown"
+cp -R "$PROJECT_ROOT/Macuake/Resources/markdown" "$RESOURCES_DIR/markdown"
 
 echo "==> Copying resource bundles..."
 shopt -s nullglob
